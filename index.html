@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FaceAI Studio — Vanilla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo-dot"></span>
+    <span class="brand-name">FaceAI <em>Studio</em></span>
+  </div>
+  <div class="topbar-actions">
+    <button id="undoBtn" class="btn ghost" disabled>↶ Undo</button>
+    <button id="redoBtn" class="btn ghost" disabled>↷ Redo</button>
+    <button id="downloadBtn" class="btn primary" disabled>⤓ Download</button>
+    <button id="resetBtn" class="btn ghost" disabled>Reset</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- LEFT: tools -->
+  <aside class="panel">
+    <h3 class="panel-title">Best Version</h3>
+    <button id="bestVersionBtn" class="btn iridescent big" disabled>✨ Generate Best Version of You</button>
+    <p class="hint">Auto-adjusts color, filter, smile, and background in one click.</p>
+
+    <h3 class="panel-title">Quick Edits</h3>
+    <div class="grid2">
+      <button class="btn tool" data-prompt="Make the person smile naturally with a warm, genuine expression. Preserve identity exactly." data-label="Add Smile">😊 Smile</button>
+      <button class="btn tool" data-prompt="Enhance facial features subtly: cleaner skin, brighter eyes, more defined jawline. Keep it natural and preserve identity." data-label="Enhance">✨ Enhance</button>
+      <button class="btn tool" data-prompt="Replace background with a clean, soft studio gradient backdrop. Keep subject perfectly intact." data-label="Studio BG">🎨 Studio BG</button>
+      <button class="btn tool" data-prompt="Apply professional color grading: balanced skin tones, cinematic lighting, magazine-quality finish." data-label="Color Grade">🎞 Color Grade</button>
+    </div>
+
+    <h3 class="panel-title">Scene FX — Blur</h3>
+    <div class="grid2">
+      <button id="autoBlurBtn" class="btn tool">🔵 Auto Blur</button>
+      <button id="manualBlurBtn" class="btn tool">✋ Manual Blur</button>
+    </div>
+
+    <h3 class="panel-title">Scene FX — Day → Night</h3>
+    <div class="grid2">
+      <button id="autoNightBtn" class="btn tool">🌙 Auto Night</button>
+      <button id="manualNightBtn" class="btn tool">✋ Manual Night</button>
+    </div>
+
+    <h3 class="panel-title">Adjustments</h3>
+    <label class="slider">Brightness <span id="brVal">100</span>
+      <input type="range" id="brightness" min="50" max="150" value="100">
+    </label>
+    <label class="slider">Contrast <span id="ctVal">100</span>
+      <input type="range" id="contrast" min="50" max="150" value="100">
+    </label>
+    <label class="slider">Saturation <span id="saVal">100</span>
+      <input type="range" id="saturation" min="0" max="200" value="100">
+    </label>
+    <label class="slider">Blur <span id="blVal">0</span>
+      <input type="range" id="cssblur" min="0" max="20" value="0">
+    </label>
+    <button id="bakeBtn" class="btn ghost full">Bake adjustments into image</button>
+  </aside>
+
+  <!-- CENTER: canvas -->
+  <section class="stage">
+    <div id="dropzone" class="dropzone">
+      <div class="dz-inner">
+        <div class="dz-icon">📷</div>
+        <h2>Drop a portrait photo</h2>
+        <p>or click to upload — JPG / PNG, faces work best</p>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </div>
+    </div>
+
+    <div id="viewer" class="viewer hidden">
+      <img id="mainImg" alt="Portrait" />
+      <div id="loadingOverlay" class="loading hidden">
+        <div class="spinner"></div>
+        <div id="loadingLabel">Processing…</div>
+      </div>
+    </div>
+
+    <div class="history-strip" id="historyStrip"></div>
+  </section>
+
+  <!-- RIGHT: status -->
+  <aside class="panel">
+    <h3 class="panel-title">Status</h3>
+    <div id="statusBox" class="status">
+      <p class="muted">Upload an image to begin.</p>
+    </div>
+
+    <h3 class="panel-title">Tips</h3>
+    <ul class="tips">
+      <li>Click <b>Best Version</b> for one-tap professional polish.</li>
+      <li>Use <b>Manual Blur/Night</b> to drag the focus area yourself.</li>
+      <li>Adjustments are live preview — click <b>Bake</b> to commit them to history.</li>
+      <li>Undo/Redo step through every change.</li>
+    </ul>
+  </aside>
+</main>
+
+<!-- Manual editor modal -->
+<div id="manualModal" class="modal hidden">
+  <div class="modal-card">
+    <header class="modal-head">
+      <div>
+        <div class="kicker" id="manualKicker">Manual Blur</div>
+        <h3>Drag to position the focus area</h3>
+      </div>
+      <button id="manualCancel" class="btn ghost">Cancel</button>
+    </header>
+    <div id="manualPreview" class="manual-preview">
+      <img id="manualImgFx" />
+      <img id="manualImgSharp" />
+      <div id="moveHandle" class="ellipse-handle"></div>
+      <div id="resizeHandle" class="resize-handle"></div>
+    </div>
+    <div class="modal-row">
+      <label class="slider grow">
+        <span id="intensityLabel">Strength</span> <span id="intensityVal">50</span>
+        <input type="range" id="intensity" min="10" max="100" value="50">
+      </label>
+      <button id="manualReset" class="btn ghost">Reset</button>
+    </div>
+    <button id="manualApply" class="btn iridescent full">Apply</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
